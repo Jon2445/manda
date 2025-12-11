@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Manual Técnico</title>
+<meta name="theme-color" content="#071827">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+
+<style>
+/* ==================== ESTILOS ==================== */
+:root{
+  --bg:#0f1724;
+  --card:#0b1220;
+  --accent:#0ea5a4;
+  --text:#e6eef6;
+  --muted:#9fb0c1;
+  --btn:#063447;
+}
+html,body{
+  height:100%;
+  margin:0;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;
+  background:linear-gradient(180deg,#071122 0%,#071827 100%);
+  color:var(--text);
+}
+body{display:flex;flex-direction:column}
+header{
+  padding:12px 16px;
+  border-bottom:1px solid rgba(255,255,255,.03);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+h1{font-size:18px;margin:0;font-weight:600}
+.userbox{display:flex;gap:8px;align-items:center}
+main{
+  display:flex;
+  gap:12px;
+  padding:12px;
+  box-sizing:border-box;
+  flex:1;
+  min-height:0;
+}
+.sidebar{
+  width:260px;
+  background:rgba(255,255,255,.02);
+  border-radius:8px;
+  padding:12px;
+  overflow:auto;
+}
+.content{
+  flex:1;
+  background:rgba(255,255,255,.02);
+  border-radius:8px;
+  padding:12px;
+  overflow:auto;
+  min-width:0;
+}
+.brand,.proc{
+  cursor:pointer;
+  color:var(--text);
+}
+.brand{
+  padding:8px;
+  margin:4px 0;
+  background:var(--card);
+  border-radius:6px;
+}
+.brand.selected{outline:2px solid var(--accent)}
+.proc{
+  padding:6px;
+  margin:4px 0;
+  background:rgba(255,255,255,.04);
+  border-radius:6px;
+}
+.proc.selected{outline:2px solid var(--accent)}
+.input{
+  width:100%;
+  padding:8px;
+  border-radius:6px;
+  border:1px solid rgba(255,255,255,.05);
+  background:transparent;
+  color:var(--text);
+  margin-top:8px;
+  box-sizing:border-box;
+}
+.btn{
+  padding:10px;
+  border-radius:8px;
+  border:0;
+  background:var(--btn);
+  color:var(--text);
+  cursor:pointer;
+  margin-top:8px;
+  width:100%;
+}
+.btn.ghost{
+  background:transparent;
+  border:1px solid rgba(255,255,255,.06);
+  color:var(--muted);
+  width:auto;
+}
+.thumbs{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+.thumb{
+  width:84px;
+  height:64px;
+  border-radius:6px;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.04);
+  background:#011018;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  position:relative;
+}
+.thumb img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.delimg{
+  position:absolute;
+  top:4px;
+  right:4px;
+  background:#7f1323;
+  border:none;
+  color:#fff;
+  border-radius:4px;
+  padding:2px 6px;
+  cursor:pointer;
+}
+.viewer{
+  position:fixed;
+  inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:rgba(2,6,23,.92);
+  z-index:9999;
+}
+.viewer.open{display:flex}
+.viewer img{
+  max-width:96%;
+  max-height:90%;
+  border-radius:8px;
+}
+.small{font-size:12px;color:var(--muted);margin-top:6px}
+.danger{background:#7f1323}
+footer{
+  padding:6px 0 10px 0;
+  text-align:center;
+  font-size:12px;
+  color:var(--muted);
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:6px
+}
+@media (max-width:900px){
+  main{flex-direction:column;height:auto}
+  .sidebar{width:100%;order:2}
+  .content{width:100%;order:1}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Manual Técnico</h1>
+  <div class="userbox" id="authBox"></div>
+</header>
+
+<main>
+
+  <aside class="sidebar">
+    <div class="small">Marcas</div>
+    <div id="brandsList"></div>
+    <input id="brandName" class="input" placeholder="+ Nueva marca">
+    <button id="btnAddBrand" class="btn">Añadir marca</button>
+
+    <hr style="border:0;border-top:1px solid rgba(255,255,255,.03);margin:12px 0">
+
+    <div class="small">Procedimientos</div>
+    <div id="procsList" style="max-height:40vh;overflow:auto"></div>
+    <input id="procTitleNew" class="input" placeholder="+ Nuevo procedimiento">
+    <button id="btnAddProc" class="btn ghost">Añadir procedimiento</button>
+  </aside>
+
+  <section class="content">
+    <h3 style="margin:0 0 10px 0;font-weight:500">Gestión del Manual Técnico</h3>
+
+    <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+      <button id="btnExport" class="btn ghost">Exportar</button>
+      <button id="btnImport" class="btn ghost">Restaurar</button>
+    </div>
+
+    <input id="procTitle" class="input" placeholder="Título del procedimiento">
+
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center">
+      <div class="small">Imágenes</div>
+      <button id="btnPick" class="btn ghost">Seleccionar</button>
+      <button id="btnClearImgs" class="btn ghost">Limpiar</button>
+    </div>
+
+    <input type="file" id="fileInput" accept="image/*" multiple style="display:none">
+    <div id="thumbs" class="thumbs"></div>
+
+    <div class="small">Editor</div>
+    <div id="editor" contenteditable="true"
+      style="min-height:260px;padding:10px;margin-top:6px;border-radius:8px;
+      border:1px solid rgba(255,255,255,.04);background:rgba(0,0,0,.06)"></div>
+
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button id="btnSave" class="btn">Guardar</button>
+      <button id="btnDelete" class="btn danger">Eliminar</button>
+    </div>
+
+    <div id="status" class="small"></div>
+  </section>
+
+</main>
+
+<div id="imgViewer" class="viewer" onclick="this.classList.remove('open')">
+  <img id="viewerImg">
+</div>
+
+<footer>by Jon Hualde</footer>
+
+
+<!-- ==================== FIREBASE COMPAT ==================== -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+
+<script>
+/* ==================== FIREBASE CONFIG ==================== */
+firebase.initializeApp({
+  apiKey: "AIzaSyChN8awDQKpb0U-bPYV6xh-VGdnoKRTpk0",
+  authDomain: "manual-a6cef.firebaseapp.com",
+  projectId: "manual-a6cef",
+  storageBucket: "manual-a6cef.firebasestorage.app",
+  messagingSenderId: "1060666227678",
+  appId: "1:1060666227678:web:a02f3bd7c4fdc840157b4f"
+});
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+/* ==================== VARIABLES APP ==================== */
+let LOCAL = { brands: [], procs: [] };
+let currentProc = null;
+let stagingImages = [];
+
+/* ==================== INTERFAZ AUTH ==================== */
+function renderAuthUI(user){
+  const box = document.getElementById("authBox");
+  box.innerHTML = "";
+
+  if(!user){
+    box.innerHTML = `
+      <input id="emailAuth" class="input" placeholder="email" style="width:120px">
+      <input id="passAuth" type="password" class="input" placeholder="password" style="width:120px">
+      <button class="btn ghost" onclick="login()">Entrar</button>
+      <button class="btn ghost" onclick="signup()">Registro</button>
+    `;
+  } else {
+    box.innerHTML = `
+      <div style="color:var(--muted)">${user.email}</div>
+      <button class="btn ghost" onclick="auth.signOut()">Salir</button>
+    `;
+  }
+}
+
+function signup(){
+  const e = emailAuth.value.trim();
+  const p = passAuth.value.trim();
+  if(!e||!p) return alert("Email y password obligatorios");
+  auth.createUserWithEmailAndPassword(e,p).catch(err=>alert(err.message));
+}
+function login(){
+  const e = emailAuth.value.trim();
+  const p = passAuth.value.trim();
+  if(!e||!p) return alert("Email y password obligatorios");
+  auth.signInWithEmailAndPassword(e,p).catch(err=>alert(err.message));
+}
+
+auth.onAuthStateChanged(u=>{
+  renderAuthUI(u);
+  if(u) startRealtime();
+  else resetUI();
+});
+
+/* ==================== RESET UI ==================== */
+function resetUI(){
+  LOCAL = { brands: [], procs: [] };
+  currentProc = null;
+  stagingImages = [];
+  brandsList.innerHTML="";
+  procsList.innerHTML="";
+  procTitle.value="";
+  editor.innerHTML="";
+  thumbs.innerHTML="";
+}
+
+/* ==================== FIRESTORE RT LISTENERS ==================== */
+let unsubBrands = null, unsubProcs = null;
+
+function startRealtime(){
+  if(unsubBrands) unsubBrands();
+  if(unsubProcs) unsubProcs();
+
+  unsubBrands = db.collection("brands").orderBy("name")
+  .onSnapshot(s=>{
+    LOCAL.brands = [];
+    s.forEach(d=>LOCAL.brands.push({id:d.id,...d.data()}));
+    renderBrands();
+  });
+
+  unsubProcs = db.collection("procedures").orderBy("title")
+  .onSnapshot(s=>{
+    LOCAL.procs = [];
+    s.forEach(d=>LOCAL.procs.push({id:d.id,...d.data()}));
+    renderProcs();
+    if(currentProc) loadProc(currentProc,false);
+  });
+}
+
+/* ==================== RENDERIZADO ==================== */
+
+function getCurrentBrand(){
+  return localStorage.getItem("brand") || (LOCAL.brands[0]?.id ?? null);
+}
+
+function renderBrands(){
+  brandsList.innerHTML="";
+  LOCAL.brands.forEach(b=>{
+    const el = document.createElement("div");
+    el.className = "brand" + (b.id===getCurrentBrand()?" selected":"");
+    el.textContent = b.name;
+    el.onclick = ()=>{
+      localStorage.setItem("brand", b.id);
+      renderBrands();
+      renderProcs();
+    };
+    brandsList.appendChild(el);
+  });
+}
+
+function renderProcs(){
+  procsList.innerHTML="";
+  const cur = getCurrentBrand();
+  LOCAL.procs.filter(p=>p.brandId===cur).forEach(p=>{
+    const el = document.createElement("div");
+    el.className = "proc" + (currentProc===p.id?" selected":"");
+    el.textContent = p.title;
+    el.onclick = ()=>loadProc(p.id,true);
+    procsList.appendChild(el);
+  });
+}
+
+/* ==================== CRUD ==================== */
+
+btnAddBrand.onclick = ()=>{
+  const n = brandName.value.trim();
+  if(!n) return;
+  db.collection("brands").add({name:n});
+  brandName.value="";
+};
+
+btnAddProc.onclick = ()=>{
+  const cur = getCurrentBrand();
+  if(!cur) return alert("Selecciona una marca");
+  const t = procTitleNew.value.trim();
+  if(!t) return;
+  db.collection("procedures").add({
+    title:t, brandId:cur, html:"", images:[]
+  }).then(doc=>{
+    procTitleNew.value="";
+    loadProc(doc.id,true);
+  });
+};
+
+function loadProc(id,focus){
+  const p = LOCAL.procs.find(x=>x.id===id);
+  if(!p) return;
+  currentProc = id;
+  procTitle.value = p.title;
+  editor.innerHTML = p.html;
+  stagingImages = [...(p.images||[])];
+  renderThumbs();
+  renderProcs();
+  if(focus) editor.focus();
+}
+
+/* ==================== IMÁGENES ==================== */
+
+btnPick.onclick = ()=>fileInput.click();
+btnClearImgs.onclick = ()=>{ stagingImages=[]; renderThumbs(); };
+
+fileInput.onchange = async (e)=>{
+  const files = [...e.target.files];
+  for(const f of files){
+    const b64 = await fileToBase64(f);
+    stagingImages.push(b64);
+  }
+  renderThumbs();
+  fileInput.value="";
+};
+
+function fileToBase64(file){
+  return new Promise(res=>{
+    const r = new FileReader();
+    r.onload = ()=>res(r.result);
+    r.readAsDataURL(file);
+  });
+}
+
+function renderThumbs(){
+  thumbs.innerHTML="";
+  stagingImages.forEach((src,i)=>{
+    const d = document.createElement("div");
+    d.className="thumb";
+    const im = document.createElement("img");
+    im.src = src;
+    const x = document.createElement("button");
+    x.className="delimg";
+    x.textContent="x";
+    x.onclick = ev=>{
+      ev.stopPropagation();
+      stagingImages.splice(i,1);
+      renderThumbs();
+    };
+    d.append(im,x);
+    d.onclick = ()=>{
+      viewerImg.src = src;
+      imgViewer.classList.add("open");
+    };
+    thumbs.appendChild(d);
+  });
+}
+
+/* ==================== GUARDAR ==================== */
+
+btnSave.onclick = ()=>{
+  if(!currentProc) return;
+  db.collection("procedures").doc(currentProc).update({
+    title:procTitle.value.trim(),
+    html:editor.innerHTML,
+    images:stagingImages
+  });
+  status.textContent="Guardado";
+  setTimeout(()=>status.textContent="",1500);
+};
+
+/* ==================== BORRAR ==================== */
+
+btnDelete.onclick = ()=>{
+  if(!currentProc) return;
+  if(!confirm("¿Eliminar procedimiento?")) return;
+  db.collection("procedures").doc(currentProc).delete();
+  currentProc=null;
+  resetUI();
+};
+
+/* ==================== EXPORTAR / RESTAURAR ==================== */
+
+btnExport.onclick = ()=>{
+  const data = {
+    brands: LOCAL.brands,
+    procedures: LOCAL.procs
+  };
+  const a = document.createElement("a");
+  a.href = "data:application/json,"+encodeURIComponent(JSON.stringify(data));
+  a.download = "backup.json";
+  a.click();
+};
+
+btnImport.onclick = ()=>{
+  if(!confirm("Sobrescribirá todo el contenido, ¿continuar?")) return;
+  const i = document.createElement("input");
+  i.type="file"; i.accept="application/json";
+  i.onchange = async(e)=>{
+    const txt = await e.target.files[0].text();
+    const data = JSON.parse(txt);
+    
+    const bb = await db.collection("brands").get();
+    const pp = await db.collection("procedures").get();
+    for(const d of bb.docs) await d.ref.delete();
+    for(const d of pp.docs) await d.ref.delete();
+
+    for(const b of data.brands) await db.collection("brands").add(b);
+    for(const p of data.procedures) await db.collection("procedures").add(p);
+
+    alert("Restaurado");
+  };
+  i.click();
+};
+</script>
+
+</body>
+</html>
